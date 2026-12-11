@@ -1,0 +1,19 @@
+def fix_database():
+    conn = sqlite3.connect("canteen.db")
+    cur = conn.cursor()
+
+    cur.execute("PRAGMA table_info(orders)")
+    columns = [row[1] for row in cur.fetchall()]
+
+    if "date" not in columns:
+        cur.execute("ALTER TABLE orders ADD COLUMN date TEXT")
+
+    if "date" in columns:
+        cur.execute("""
+            UPDATE orders
+            SET date = datetime('now')
+            WHERE date IS NULL
+        """)
+
+    conn.commit()
+    conn.close()
